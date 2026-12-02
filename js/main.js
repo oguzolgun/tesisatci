@@ -22,4 +22,38 @@ if (cf) {
     ok.textContent = 'WhatsApp açıldı. Mesajı göndermek için WhatsApp’ta Gönder’e basın.';
   });
 }
+
+/* gallery album */
+const shots = [...document.querySelectorAll('.gallery-grid .shot')];
+if (shots.length) {
+  const items = shots.map(a => ({ src: a.getAttribute('href'), cap: (a.querySelector('span') || {}).textContent || a.querySelector('img').alt }));
+  const arrow = d => `<svg viewBox="0 0 24 24"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const dlg = document.createElement('dialog'); dlg.className = 'lb'; dlg.setAttribute('aria-label', 'Fotoğraf albümü');
+  dlg.innerHTML = `<div class="lb-top"><span class="lb-n" aria-live="polite"></span><button class="lb-x" type="button" aria-label="Kapat">×</button></div>
+    <div class="lb-stage"><button class="lb-btn lb-prev" type="button" aria-label="Önceki fotoğraf">${arrow('M15 5l-7 7 7 7')}</button><img alt=""><button class="lb-btn lb-next" type="button" aria-label="Sonraki fotoğraf">${arrow('M9 5l7 7-7 7')}</button></div>
+    <p class="lb-cap"></p>`;
+  document.body.appendChild(dlg);
+  const img = dlg.querySelector('img'), cap = dlg.querySelector('.lb-cap'), num = dlg.querySelector('.lb-n');
+  let i = 0;
+  const show = k => {
+    i = (k + items.length) % items.length;
+    img.src = items[i].src; img.alt = items[i].cap; cap.textContent = items[i].cap; num.textContent = `${i + 1} / ${items.length}`;
+    new Image().src = items[(i + 1) % items.length].src; new Image().src = items[(i - 1 + items.length) % items.length].src;
+  };
+  shots.forEach((a, k) => a.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); show(k);
+    try { dlg.showModal(); } catch (_) { dlg.setAttribute('open', ''); }
+    document.body.style.overflow = 'hidden';
+  }));
+  dlg.addEventListener('close', () => { document.body.style.overflow = ''; shots[i].focus({ preventScroll: true }); });
+  dlg.querySelector('.lb-prev').onclick = () => show(i - 1);
+  dlg.querySelector('.lb-next').onclick = () => show(i + 1);
+  dlg.querySelector('.lb-x').onclick = () => dlg.close();
+  dlg.addEventListener('click', e => { if (e.target === dlg || e.target.classList.contains('lb-stage')) dlg.close(); });
+  dlg.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); show(i + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1); } });
+  let x0 = null;
+  img.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  img.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1)); x0 = null; });
+}
 }
