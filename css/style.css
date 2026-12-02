@@ -68,7 +68,7 @@ a.service:hover{border-color:var(--orange)}a.service:hover .more{text-decoration
 .chips a:hover{color:var(--orange)}
 .note{text-align:center;color:var(--muted);margin-top:20px;font-size:14px}
 .gallery{background:var(--sand)}
-.gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;grid-auto-flow:dense}
 .shot{position:relative;display:block;overflow:hidden;background:#ddd;margin:0}
 .shot.wide{grid-column:span 2}
 .shot img{width:100%;height:260px;object-fit:cover;display:block;transition:transform .35s}
@@ -148,3 +148,4 @@ footer{background:var(--blue);color:#d6e2e5;padding:48px 0 30px;font-size:14px}
  .float a span{display:none}.float a{padding:14px}
 }
 @media(prefers-reduced-motion:reduce){.shot img{transition:none}}
+.shot img[src*="termal"]{object-position:50% 30%}.shot img[src*="kacak"]{object-position:50% 35%}
